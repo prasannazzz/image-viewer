@@ -1,9 +1,6 @@
-import type { PixelCrop } from 'https://esm.sh/react-image-crop@11.0.10';
+import { PixelCrop } from 'https://esm.sh/react-image-crop@11.0.10';
 
-export function getCroppedImg(
-  image: HTMLImageElement,
-  crop: PixelCrop
-): Promise<string> {
+export function getCroppedImg(image, crop, zoom = 1) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
 
@@ -11,8 +8,8 @@ export function getCroppedImg(
     throw new Error('Could not get canvas context');
   }
 
-  const scaleX = image.naturalWidth / image.width;
-  const scaleY = image.naturalHeight / image.height;
+  const scaleX = image.naturalWidth / (image.width * zoom);
+  const scaleY = image.naturalHeight / (image.height * zoom);
   const pixelRatio = window.devicePixelRatio || 1;
 
   canvas.width = Math.floor(crop.width * scaleX * pixelRatio);
@@ -24,24 +21,22 @@ export function getCroppedImg(
   const cropX = crop.x * scaleX;
   const cropY = crop.y * scaleY;
 
-  const sourceWidth = crop.width * scaleX;
-  const sourceHeight = crop.height * scaleY;
+  const centerX = image.width * zoom / 2;
+  const centerY = image.height * zoom / 2;
 
-  // The destination width/height on the canvas, after accounting for the pixelRatio scale.
-  const destWidth = canvas.width / pixelRatio;
-  const destHeight = canvas.height / pixelRatio;
-
+  ctx.save();
   ctx.drawImage(
     image,
     cropX,
     cropY,
-    sourceWidth,
-    sourceHeight,
+    crop.width * scaleX,
+    crop.height * scaleY,
     0,
     0,
-    destWidth,
-    destHeight
+    crop.width,
+    crop.height
   );
+  ctx.restore();
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -51,6 +46,6 @@ export function getCroppedImg(
       }
       const fileUrl = URL.createObjectURL(blob);
       resolve(fileUrl);
-    }, 'image/jpeg');
+    }, 'image/jpeg', 1);
   });
 }

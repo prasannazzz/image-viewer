@@ -1,27 +1,26 @@
-
 import React, { useState, useRef } from 'react';
 import ImageCropper from './components/ImageCropper';
 import { CameraIcon } from './components/icons';
 
-const App: React.FC = () => {
-  const [imageToCrop, setImageToCrop] = useState<string | null>(null);
-  const [croppedImage, setCroppedImage] = useState<string | null>(
+const App = () => {
+  const [imageToCrop, setImageToCrop] = useState(null);
+  const [croppedImage, setCroppedImage] = useState(
     'https://picsum.photos/id/237/200/200'
   );
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e) => {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
       const reader = new FileReader();
       reader.onload = () => {
-        setImageToCrop(reader.result as string);
+        setImageToCrop(reader.result);
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const handleSave = (croppedImg: string) => {
+  const handleSave = (croppedImg) => {
     setCroppedImage(croppedImg);
     setImageToCrop(null);
     if(fileInputRef.current) {
